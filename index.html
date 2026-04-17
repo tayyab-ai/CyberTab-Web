@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberTab — Cyberpunk New Tab Extension</title>
+  <meta name="description" content="Transform your browser's new tab into a cyberpunk command center. Animated wallpapers, live clock, bento quick links, and full customization." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-overlay"></div>
+<div class="scanlines"></div>
+
+<!-- ================================================
+     NAVBAR
+================================================ -->
+<nav class="navbar">
+  <div class="nav-brand" data-top>
+    <div class="nav-brand-icon">
+      <!-- Hexagon CT icon -->
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <polygon points="9,1 16,5 16,13 9,17 2,13 2,5" stroke="#00f5ff" stroke-width="1.4" fill="none"/>
+        <text x="9" y="12.5" font-family="monospace" font-size="6" font-weight="bold" fill="#00f5ff" text-anchor="middle">CT</text>
+      </svg>
+    </div>
+    CYBERTAB
+  </div>
+
+  <div class="nav-links">
+    <span class="nav-link" data-goto="features">Features</span>
+    <a class="nav-link" href="https://github.com/tayyab-ai/CyberTab" target="_blank" rel="noopener">GitHub</a>
+    <span class="nav-link" data-goto="install">Install</span>
+    <span class="nav-link" data-goto="about">About</span>
+    <a class="nav-link discord" href="https://discord.gg/j4unRUPUAb" target="_blank" rel="noopener">Discord</a>
+  </div>
+</nav>
+
+<!-- ================================================
+     HERO
+================================================ -->
+<section class="hero">
+
+  <div class="hero-tag">Chrome Extension</div>
+  <h1 class="hero-title">CYBER<br>TAB</h1>
+  <p class="hero-sub">Cyberpunk New Tab for Chrome</p>
+  <p class="hero-desc">
+    Transform every new tab into a cyberpunk command center.
+    Animated wallpapers, live clock, glassy quick links, and a fully
+    customizable settings panel — all with zero setup.
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Free</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0</div>
+      <div class="stat-label">API Keys</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Settings Tabs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">v3</div>
+      <div class="stat-label">Version</div>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <button class="btn btn-primary" onclick="openModal('install-modal')">
+      <!-- Download icon -->
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Add to Browser
+    </button>
+    <button class="btn btn-outline" onclick="openModal('feat-modal')">
+      <!-- Star icon -->
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      View Features
+    </button>
+    <a class="btn btn-discord" href="https://discord.gg/j4unRUPUAb" target="_blank" rel="noopener">
+      <!-- Discord icon SVG -->
+      <svg width="16" height="13" viewBox="0 0 71 55" fill="currentColor">
+        <path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a.22.22 0 0 0-.23.11 40.8 40.8 0 0 0-1.8 3.7 54 54 0 0 0-16.2 0 37.4 37.4 0 0 0-1.83-3.7.23.23 0 0 0-.23-.11A58.3 58.3 0 0 0 10.8 4.9a.2.2 0 0 0-.1.08C1.58 18.8-.95 32.3.3 45.6a.24.24 0 0 0 .09.16 58.8 58.8 0 0 0 17.7 8.95.23.23 0 0 0 .25-.08 42 42 0 0 0 3.6-5.88.22.22 0 0 0-.12-.31 38.7 38.7 0 0 1-5.52-2.63.23.23 0 0 1-.02-.38c.37-.28.74-.57 1.1-.86a.22.22 0 0 1 .23-.03c11.58 5.29 24.12 5.29 35.56 0a.22.22 0 0 1 .23.03c.36.3.73.58 1.1.86a.23.23 0 0 1-.02.38 36.2 36.2 0 0 1-5.52 2.62.22.22 0 0 0-.12.32 47.1 47.1 0 0 0 3.6 5.87.22.22 0 0 0 .25.09 58.6 58.6 0 0 0 17.7-8.95.23.23 0 0 0 .1-.16c1.49-15.4-2.49-28.8-10.55-40.63a.18.18 0 0 0-.09-.08zM23.7 37.3c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.82 7.15-6.38 7.15zm23.6 0c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.79 7.15-6.38 7.15z"/>
+      </svg>
+      Join Discord
+    </a>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll to explore</span>
+    <div class="scroll-pill"><div class="scroll-dot"></div></div>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     FEATURES
+================================================ -->
+<div id="features">
+<div class="section">
+  <div class="section-eyebrow reveal">Extension Features</div>
+  <h2 class="section-title reveal">Everything you need. <span>Nothing extra.</span></h2>
+  <p class="section-desc reveal">CyberTab packs a full suite of productivity and customization tools into a sleek, neon-lit interface.</p>
+
+  <div class="features-grid">
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Clock icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="feat-title">Live Clock & Date</div>
+      <div class="feat-desc">12-hour format clock with real-time updates. Hello greeting, clock, and date stacked cleanly on the left side.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Image/wallpaper icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div class="feat-title">Animated Wallpaper</div>
+      <div class="feat-desc">Upload MP4 video, GIF, JPG, PNG, or WEBP. Multi-wallpaper mode rotates up to 5 wallpapers — one per new tab open.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Quote / message icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="feat-title">Quote Widget</div>
+      <div class="feat-desc">12 built-in coding quotes that rotate every 14 seconds. Add your own custom quotes and optionally replace the defaults.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Search icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div class="feat-title">Smart Search Bar</div>
+      <div class="feat-desc">Search with Google, DuckDuckGo, Bing, or Yahoo. Detects URLs automatically. Remembers your preferred engine.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Grid icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="feat-title">Quick Links — Grid</div>
+      <div class="feat-desc">Unlimited glass-morphism cards. Site favicons auto-loaded. Wallpaper fully visible through the glass effect.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Bento / layout icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><rect x="3" y="3" width="7" height="13"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="6"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>
+      </div>
+      <div class="feat-title">Quick Links — Bento</div>
+      <div class="feat-desc">7 tiles in a stylish bento layout. Each tile has its own unique neon border — cyan, red, pink, orange, blue, green, yellow.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Cyberpunk / palette icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10c0-5.52-4.48-10-10-10z"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="12" cy="12" r="1"/></svg>
+      </div>
+      <div class="feat-title">Cyberpunk Theme</div>
+      <div class="feat-desc">Neon glows, scanline overlay, particle canvas animation, glitch text effects, and glassmorphism throughout.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Settings gear icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div class="feat-title">Full Settings Panel</div>
+      <div class="feat-desc">6 settings tabs — Wallpaper, Identity, Quotes, Quick Links, Nav Links, and Display. Everything customizable, no code needed.</div>
+    </div>
+
+    <div class="feat-card reveal">
+      <div class="feat-icon-wrap">
+        <!-- Shield / privacy icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="feat-title">Privacy First</div>
+      <div class="feat-desc">Zero external API calls. All data stored locally in your browser. No tracking, no telemetry, no account required.</div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     INSTALL
+================================================ -->
+<div id="install">
+<div class="section">
+  <div class="section-eyebrow reveal">Installation Guide</div>
+  <h2 class="section-title reveal">Set up in <span>under 2 minutes</span></h2>
+  <p class="section-desc reveal">
+    CyberTab is not on the Chrome Web Store yet — but installation is easy.
+    Just download, extract, and load. That's it.
+  </p>
+
+  <div class="steps-wrap">
+
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Enable Developer Mode</div>
+        <div class="step-desc">
+          Open Chrome and go to <code>chrome://extensions</code> in the address bar.
+          Toggle <strong style="color:#e4f4ff">Developer mode</strong> ON in the top-right corner.
+          <div class="step-note">💡 This is required to load extensions outside the Chrome Web Store.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Download CyberTab</div>
+        <div class="step-desc">Download the extension ZIP file below. Save it somewhere easy to find.</div>
+      </div>
+    </div>
+
+    <div class="download-card reveal">
+      <h3>⬇ CyberTab v3.0.0</h3>
+      <p>ZIP file · All extension files included · ~340 KB</p>
+      <button class="btn btn-primary do-download">Download ZIP</button>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Extract the ZIP</div>
+        <div class="step-desc">
+          Right-click the downloaded ZIP → <strong style="color:#e4f4ff">Extract All</strong> (Windows)
+          or double-click on Mac. You'll get a folder called <code>CyberTab3</code>.
+          <div class="step-note">⚠️ Keep this folder in a permanent location — moving it later will break the extension.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Load the Extension</div>
+        <div class="step-desc">
+          Back on <code>chrome://extensions</code>, click <strong style="color:#e4f4ff">Load unpacked</strong>.
+          A file picker will open — navigate to and select the <code>CyberTab3</code> folder.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Open a New Tab 🎉</div>
+        <div class="step-desc">
+          That's it! Open a new tab to see CyberTab in action.
+          Click the <strong style="color:#e4f4ff">⚙ gear icon</strong> in the top-right to customize
+          your wallpaper, name, links, and more.
+          <div class="step-note">✨ Tip: Upload an MP4 as your wallpaper for a fully animated background!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="discord-box reveal" style="max-width:680px;">
+    <h3>Need Help?</h3>
+    <p>Running into issues? Join our Discord community and ask in the support channel.</p>
+    <a href="https://discord.gg/7K3U9VgnK7" target="_blank" rel="noopener">
+      <button class="btn btn-discord">
+        <svg width="16" height="13" viewBox="0 0 71 55" fill="currentColor"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a.22.22 0 0 0-.23.11 40.8 40.8 0 0 0-1.8 3.7 54 54 0 0 0-16.2 0 37.4 37.4 0 0 0-1.83-3.7.23.23 0 0 0-.23-.11A58.3 58.3 0 0 0 10.8 4.9a.2.2 0 0 0-.1.08C1.58 18.8-.95 32.3.3 45.6a.24.24 0 0 0 .09.16 58.8 58.8 0 0 0 17.7 8.95.23.23 0 0 0 .25-.08 42 42 0 0 0 3.6-5.88.22.22 0 0 0-.12-.31 38.7 38.7 0 0 1-5.52-2.63.23.23 0 0 1-.02-.38c.37-.28.74-.57 1.1-.86a.22.22 0 0 1 .23-.03c11.58 5.29 24.12 5.29 35.56 0a.22.22 0 0 1 .23.03c.36.3.73.58 1.1.86a.23.23 0 0 1-.02.38 36.2 36.2 0 0 1-5.52 2.62.22.22 0 0 0-.12.32 47.1 47.1 0 0 0 3.6 5.87.22.22 0 0 0 .25.09 58.6 58.6 0 0 0 17.7-8.95.23.23 0 0 0 .1-.16c1.49-15.4-2.49-28.8-10.55-40.63a.18.18 0 0 0-.09-.08zM23.7 37.3c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.82 7.15-6.38 7.15zm23.6 0c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.79 7.15-6.38 7.15z"/></svg>
+        Join Discord Community
+      </button>
+    </a>
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     SETTINGS GUIDE
+================================================ -->
+<div id="settings-guide">
+<div class="section">
+  <div class="section-eyebrow reveal">Configuration</div>
+  <h2 class="section-title reveal">Settings <span>Guide</span></h2>
+  <p class="section-desc reveal">Click the ⚙ gear icon on any new tab to open the settings panel. Here's what each tab does.</p>
+
+  <div class="settings-grid">
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="setting-name">Wallpaper</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item"><strong>Single Mode:</strong> Upload one MP4, GIF, JPG, PNG, or WEBP.</div>
+        <div class="setting-item"><strong>Multi Mode:</strong> Toggle on to set 2–5 wallpapers that rotate per new tab.</div>
+        <div class="setting-item"><strong>Remove:</strong> Revert to the default animated particle canvas.</div>
+      </div>
+    </div>
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <div class="setting-name">Identity</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item"><strong>Your Name:</strong> Shown in the greeting — "Hello, [Name]".</div>
+        <div class="setting-item"><strong>Tab Title:</strong> The text shown in the browser tab bar.</div>
+      </div>
+    </div>
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div class="setting-name">Quotes</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item"><strong>Add Custom:</strong> Enter your own quote text and author.</div>
+        <div class="setting-item"><strong>Custom Only:</strong> Toggle to hide built-in quotes entirely.</div>
+        <div class="setting-item">Quotes rotate every 14 seconds. Hit ↻ to skip ahead.</div>
+      </div>
+    </div>
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <div class="setting-name">Quick Links</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item"><strong>Mode 1 — Grid:</strong> Unlimited glass cards. Add or remove freely.</div>
+        <div class="setting-item"><strong>Mode 2 — Bento:</strong> 7 fixed neon-bordered tiles filled in order.</div>
+        <div class="setting-item"><strong>New Tab Toggle:</strong> Open links in new tab or same tab.</div>
+      </div>
+    </div>
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <div class="setting-name">Nav Links</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item">Customize the links in the top navigation bar.</div>
+        <div class="setting-item">Add any label + URL. Remove with ✕. Save when done.</div>
+      </div>
+    </div>
+
+    <div class="setting-card reveal">
+      <div class="setting-card-header">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <div class="setting-name">Display</div>
+      </div>
+      <div class="setting-list">
+        <div class="setting-item"><strong>Ticker Bar:</strong> Toggle the scrolling bottom bar on or off.</div>
+        <div class="setting-item">More display options may be added in future updates.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     VIDEO TUTORIAL
+================================================ -->
+<div id="tutorial">
+<div class="section" style="text-align:center;">
+  <div class="section-eyebrow reveal" style="justify-content:center;">Watch &amp; Learn</div>
+  <h2 class="section-title reveal">Video <span>Tutorial</span></h2>
+  <p class="section-desc reveal" style="margin:0 auto 36px;">Watch the full walkthrough — installation, customization, tips and tricks.</p>
+
+  <div class="video-wrapper reveal">
+    <div id="video-display"></div>
+  </div>
+
+  <div id="upload-admin-area" style="display:none; margin-top:24px;">
+    <button class="admin-toggle-btn" id="admin-show-btn">+ Add Tutorial Video</button>
+    <div id="upload-form-wrap" style="display:none;">
+      <div class="upload-form">
+        <input type="text" id="yt-input" placeholder="Paste YouTube video URL or ID here..." />
+        <button class="btn btn-primary" id="save-video-btn">Add</button>
+      </div>
+      <p class="upload-note">Paste the YouTube URL or 11-character video ID. This sets the video for all visitors.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     ABOUT
+================================================ -->
+<div id="about">
+<div class="section">
+  <div class="section-eyebrow reveal">The Team</div>
+  <h2 class="section-title reveal">About the <span>Developers</span></h2>
+  <p class="section-desc reveal">Two vibe-coders from the internet, building things that probably shouldn't exist but somehow do.</p>
+
+  <div class="about-grid">
+
+    <!-- Tayyab -->
+    <div class="dev-card reveal">
+      <div class="dev-top">
+        <img class="dev-avatar" src="images/danger.png" alt="Tayyab Soban" />
+        <div>
+          <div class="dev-name">Tayyab Soban</div>
+          <div class="dev-role">Main Developer · Creator of CyberTab</div>
+          <a class="dev-gh-btn" href="https://github.com/tayyab-ai" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            @tayyab-ai
+          </a>
+        </div>
+      </div>
+      <p class="dev-bio">Just a vibe coder building whatever comes to mind. Diving deep into cybersecurity while juggling multiple projects. I automate things, break things, then fix them again. Discord is my favorite platform — it ends up integrated into almost everything I build.</p>
+    </div>
+
+    <!-- Faizan -->
+    <div class="dev-card alt reveal">
+      <div class="dev-top">
+        <img class="dev-avatar" src="images/mysterious.png" alt="Muhammad Faizan" />
+        <div>
+          <div class="dev-name">Muhammad Faizan</div>
+          <div class="dev-role">Co-Developer · Discord Bot Architect</div>
+          <a class="dev-gh-btn" href="https://github.com/Mysterious502" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            @Mysterious502
+          </a>
+        </div>
+      </div>
+      <p class="dev-bio">Just another vibe coder who fell in love with building Discord bots. Interests sit between cybersecurity and AI — always tinkering with both. When not coding or breaking things, probably gaming. Discord remains my favorite platform and it shows in everything I create.</p>
+    </div>
+
+  </div>
+
+  <div class="discord-box reveal">
+    <h3>
+      <svg style="vertical-align:middle;margin-right:8px;" width="20" height="16" viewBox="0 0 71 55" fill="#7289da"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a.22.22 0 0 0-.23.11 40.8 40.8 0 0 0-1.8 3.7 54 54 0 0 0-16.2 0 37.4 37.4 0 0 0-1.83-3.7.23.23 0 0 0-.23-.11A58.3 58.3 0 0 0 10.8 4.9a.2.2 0 0 0-.1.08C1.58 18.8-.95 32.3.3 45.6a.24.24 0 0 0 .09.16 58.8 58.8 0 0 0 17.7 8.95.23.23 0 0 0 .25-.08 42 42 0 0 0 3.6-5.88.22.22 0 0 0-.12-.31 38.7 38.7 0 0 1-5.52-2.63.23.23 0 0 1-.02-.38c.37-.28.74-.57 1.1-.86a.22.22 0 0 1 .23-.03c11.58 5.29 24.12 5.29 35.56 0a.22.22 0 0 1 .23.03c.36.3.73.58 1.1.86a.23.23 0 0 1-.02.38 36.2 36.2 0 0 1-5.52 2.62.22.22 0 0 0-.12.32 47.1 47.1 0 0 0 3.6 5.87.22.22 0 0 0 .25.09 58.6 58.6 0 0 0 17.7-8.95.23.23 0 0 0 .1-.16c1.49-15.4-2.49-28.8-10.55-40.63a.18.18 0 0 0-.09-.08zM23.7 37.3c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.82 7.15-6.38 7.15zm23.6 0c-3.5 0-6.38-3.21-6.38-7.15s2.82-7.15 6.38-7.15c3.59 0 6.44 3.24 6.38 7.15 0 3.94-2.79 7.15-6.38 7.15z"/></svg>
+      Join Our Discord Community
+    </h3>
+    <p>Get updates, support, and connect with other CyberTab users.</p>
+    <a href="https://discord.gg/j4unRUPUAb" target="_blank" rel="noopener">
+      <button class="btn btn-discord">Open Discord Server</button>
+    </a>
+  </div>
+
+  <p style="font-family:var(--fm);font-size:10px;color:var(--txt3);text-align:center;margin-top:30px;letter-spacing:0.12em;">
+    Powered by <span style="color:#00e5cc;">Five River Solutions</span>
+  </p>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ================================================
+     FOOTER
+================================================ -->
+<footer>
+  <div class="footer-brand">⬡ CYBERTAB</div>
+  <div class="footer-links">
+    <span class="footer-link" data-goto="features">Features</span>
+    <span class="footer-link" data-goto="install">Install</span>
+    <a class="footer-link" href="https://github.com/tayyab-ai/CyberTab" target="_blank" rel="noopener">GitHub</a>
+    <a class="footer-link" href="https://discord.gg/j4unRUPUAb" target="_blank" rel="noopener">Discord</a>
+    <span class="footer-link" data-goto="about">About</span>
+  </div>
+  <p class="footer-copy">© 2026 CyberTab. Built with ❤️ and ☕</p>
+  <p class="footer-powered">Powered by <span>Five River Solutions</span></p>
+</footer>
+
+<!-- ================================================
+     INSTALL MODAL
+================================================ -->
+<div class="modal-overlay" id="install-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">⬇ Add CyberTab to Chrome</span>
+      <button class="modal-close" onclick="closeModal('install-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="m-step">
+        <div class="m-num">1</div>
+        <div class="m-content">
+          <div class="m-title">Enable Developer Mode</div>
+          <div class="m-desc">Open Chrome → go to <code>chrome://extensions</code> → toggle <strong style="color:#e4f4ff">Developer mode</strong> ON in the top-right corner.
+            <div class="m-note">Required for loading extensions outside the Web Store.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-step">
+        <div class="m-num">2</div>
+        <div class="m-content">
+          <div class="m-title">Download the ZIP</div>
+          <div class="m-desc">Download the CyberTab ZIP file. Save it somewhere easy to find.</div>
+        </div>
+      </div>
+
+      <div class="m-download">
+        <p>CyberTab v3.0.0 · ~340 KB · All files included</p>
+        <button class="btn btn-primary do-download">⬇ Download CyberTab.zip</button>
+      </div>
+
+      <div class="m-step">
+        <div class="m-num">3</div>
+        <div class="m-content">
+          <div class="m-title">Extract the ZIP</div>
+          <div class="m-desc">Right-click → <strong style="color:#e4f4ff">Extract All</strong> on Windows, or double-click on Mac. You'll get a <code>CyberTab3</code> folder.
+            <div class="m-note">⚠️ Keep this folder in a permanent spot — moving it breaks the extension.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-step">
+        <div class="m-num">4</div>
+        <div class="m-content">
+          <div class="m-title">Load Unpacked</div>
+          <div class="m-desc">On the Extensions page, click <strong style="color:#e4f4ff">Load unpacked</strong>, then select the <code>CyberTab3</code> folder.</div>
+        </div>
+      </div>
+
+      <div class="m-step">
+        <div class="m-num">5</div>
+        <div class="m-content">
+          <div class="m-title">Open a New Tab 🎉</div>
+          <div class="m-desc">Open a new tab and CyberTab is live! Click the <strong style="color:#e4f4ff">⚙ gear icon</strong> to start customizing.
+            <div class="m-note">✨ Tip: Upload an MP4 wallpaper for a fully animated background!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-discord">
+        <p>Having trouble? Join our Discord — we'll help you get it working!</p>
+        <a href="https://discord.gg/7K3U9VgnK7" target="_blank" rel="noopener">
+          <button class="btn btn-discord">Join Discord Community</button>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     FEATURES MODAL
+================================================ -->
+<div class="modal-overlay" id="feat-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">✦ CyberTab — All Features</span>
+      <button class="modal-close" onclick="closeModal('feat-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="feat-modal-list">
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="fml-title">Live Clock & Date</div><div class="fml-desc">12-hr clock with AM/PM. Left-side layout: greeting → clock → date. Updates every 5 seconds.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div><div class="fml-title">Animated Wallpaper</div><div class="fml-desc">MP4, GIF, JPG, PNG, WEBP. Multi-wallpaper: up to 5 rotating wallpapers, one per new tab.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div><div class="fml-title">Quote Widget</div><div class="fml-desc">12 built-in coding quotes + your own custom ones. Rotates every 14s. Toggle custom-only mode.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <div><div class="fml-title">Search Bar</div><div class="fml-desc">Google, DuckDuckGo, Bing, Yahoo. Auto URL detection. Remembers your preferred search engine.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <div><div class="fml-title">Grid Quick Links</div><div class="fml-desc">Unlimited glassy cards with site favicons. True glass effect — wallpaper shows through.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><rect x="3" y="3" width="7" height="13"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="6"/></svg></div>
+          <div><div class="fml-title">Bento Quick Links</div><div class="fml-desc">7 tiles in a structured bento layout. Each tile has a unique neon border color.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <div><div class="fml-title">Full Settings Panel</div><div class="fml-desc">6 tabs: Wallpaper, Identity, Quotes, Quick Links, Nav Links, Display. No code required.</div></div>
+        </div>
+
+        <div class="fml-item">
+          <div class="fml-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><div class="fml-title">Privacy First</div><div class="fml-desc">Zero external API calls. All data stays in your browser. No tracking, no accounts needed.</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
